@@ -1,0 +1,76 @@
+---
+# 1. Container installation
+- name: Podman Installation
+  apt:
+    name: podman
+    state: present
+    update_cache: yes   # sudo apt update
+
+# 2. ACR login
+- name: Login to ACR from VM
+  containers.podman.podman_login:       # Module to identify 
+    registry: "{{ acr_server }}"
+    username: "{{ acr_user }}"
+    password: "{{ acr_pwd }}"
+
+# 3. Persistence Volume (to access from host)
+- name: Create web content directory on Host
+  file:
+    path: /var/www/html
+    state: directory
+    mode: '0755'
+
+# 4. Deploy NGINX
+- name: Nginx creation
+  containers.podman.podman_container:   # Module to create
+    name: "{{ container_name }}"
+    image: "{{ acr_server }}/{{ image_name }}"
+    state: started
+    recreate: yes
+    ports:                              # Map from VM port to container internal port
+      - "80:80"
+      - "443:443"
+    volumes:                            # Volume mount -> Access from host to container 
+      - /var/www/html:/usr/share/nginx/html:Z
+
+# Para la autenticación básica (htpasswd)
+#- name: Install apache2-utils for htpasswd
+#  apt:
+#    name: apache2-utils
+#    state: present
+
+#- name: Create basic auth user
+#  htpasswd:
+#    path: /var/www/html/.htpasswd
+#    name: admin
+#    password: "{{ web_admin_password }}"
+#    owner: root
+#    mode: '0644'
+
+# 5. Persistence (Systemd)
+- name: Systemd file generation for Nginx
+  shell: "podman generate systemd --name {{ container_name }} --files --new"
+  args:
+    chdir: /etc/systemd/system/
+    creates: "/etc/systemd/system/container-{{ container_name }}.service"
+
+# 6. Startup
+- name: Reload systemd and startup service
+  systemd:
+    daemon_reload: yes
+    name: "container-{{ container_name }}"
+    enabled: yes
+    state: started
+
+#- name: Get URL
+#  ansible.builtin.uri:
+#    url: http://{{ ansible_host }}:8080/date
+#    return_content: tower_user:
+#  register: content
+
+#  - name: Show URL content
+#    ansible.builtin.debug:
+#      msg: |-
+#        URL: " {{ content.url }}"
+#        Status: {{ content.status }}
+#        Content: {{ content.content }}

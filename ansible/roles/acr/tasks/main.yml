@@ -1,0 +1,27 @@
+---
+# 1. ACR login
+- name: Login to ACR from VM
+  containers.podman.podman_login:       # Module to identify 
+    registry: "{{ acr_server }}"
+    username: "{{ acr_user }}"
+    password: "{{ acr_pwd }}"
+
+# 2. Nginx image download
+- name: Pull Nginx image from Dockerhub
+  containers.podman.podman_image:
+    name: nginx
+    tag: latest
+    source: pull
+
+# 3. Tag images
+- name: Tag image for ACR
+  containers.podman.podman_image:
+    name: nginx
+    tag: latest
+    repository: "{{ acr_server }}/{{ image_name }}"
+
+# 4. Push image
+- name: Push image to ACR
+  containers.podman.podman_image:
+    name: "{{ acr_server }}/{{ image_name }}"
+    push: yes

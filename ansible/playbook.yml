@@ -1,0 +1,31 @@
+---
+# PART 1: Images loading in ACR (Localhost)
+- name: Setup ACR and images
+  hosts: acr
+  vars_files:
+    - secrets.yml
+  tasks:
+    - name: Pull, build, tag and push images to ACR
+      include_role:
+        name: acr
+
+# PART 2: Server configuration (VM)
+- name: Setup Webserver
+  hosts: webserver
+  become: yes     # All tasks in the 'vm' roll will use sudo
+  vars_files:
+    - secrets.yml
+  tasks:
+    - name: Configure VM with Podman and deploy web server
+      include_role:
+        name: vm
+
+#- name: Setup AKS
+#  host: localhost
+#  vars_files:
+#    - secrets.yml
+#  tasks:
+#    - name: Deploy app to AKS
+#      include_role:
+#        name: aks
+ 
