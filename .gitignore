@@ -1,0 +1,16 @@
+# Ignore files with private keys
+*.pem
+*.key
+
+# Terraform (Ignore temporal and state files)
+**/terraform/.terraform/
+**/terraform/.terraform.lock.hcl
+**/terraform/*.tfstate
+**/terraform/*.tfstate.backup
+**/terraform/*.tfvars
+**/terraform/tfplan*
+
+# Ansible (common files for execution)
+**/ansible/*.retry
+**/ansible/facts.cache
+**/ansible/.ansible_cache
