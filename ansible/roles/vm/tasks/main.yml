@@ -20,8 +20,14 @@
     state: directory
     mode: '0755'
 
+- name: Create index.html
+  copy:
+    content: "<h1>Servidor Nginx en Azure con Podman</h1>"
+    dest: /var/www/html/index.html
+    mode: '0644'
+
 # 4. Deploy NGINX
-- name: Nginx creation
+- name: Nginx creation & Systemd file generation
   containers.podman.podman_container:   # Module to create
     name: "{{ container_name }}"
     image: "{{ acr_server }}/{{ image_name }}"
@@ -32,6 +38,11 @@
       - "443:443"
     volumes:                            # Volume mount -> Access from host to container 
       - /var/www/html:/usr/share/nginx/html:Z
+    generate_systemd:
+      path: /etc/systemd/system/
+      restart_policy: always
+      names: yes                  # Service uses the container name instead of internal ID
+      new: yes                    # Creates new container anytime the service is started
 
 # Para la autenticación básica (htpasswd)
 #- name: Install apache2-utils for htpasswd
@@ -47,20 +58,13 @@
 #    owner: root
 #    mode: '0644'
 
-# 5. Persistence (Systemd)
-- name: Systemd file generation for Nginx
-  shell: "podman generate systemd --name {{ container_name }} --files --new"
-  args:
-    chdir: /etc/systemd/system/
-    creates: "/etc/systemd/system/container-{{ container_name }}.service"
-
-# 6. Startup
+# 5. Startup
 - name: Reload systemd and startup service
   systemd:
-    daemon_reload: yes
+    daemon_reload: yes    # Reload new files
     name: "container-{{ container_name }}"
-    enabled: yes
-    state: started
+    enabled: yes          # Start only when VM is reboot
+    state: started        # Start now
 
 #- name: Get URL
 #  ansible.builtin.uri:
