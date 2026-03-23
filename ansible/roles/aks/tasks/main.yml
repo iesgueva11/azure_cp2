@@ -1,0 +1,18 @@
+---
+# 1. Get credentials
+- name: Get AKS credentials from Azure
+  azure.azcollection.azure_rm_aks_get_credentials:
+    resource_group: "{{ resource_group }}"
+    name: "{{ aks_name }}"
+    dest: "~/.kube/config"
+
+# 2. Test connection
+- name: Check AKS nodes status
+  kubernetes.core.k8s_info:
+    kind: Node
+  register: node_list
+
+# 3. Show confirmation
+- name: Confirm AKS connection
+  debug:
+    msg: "Connection OK. Cluster {{ aks_name }} has {{ node_list.resources | length }} active nodes."

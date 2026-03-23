@@ -1,7 +1,7 @@
 ---
 # PART 1: Images loading in ACR (Localhost)
 - name: Setup ACR and images
-  hosts: acr
+  hosts: local
   vars_files:
     - secrets.yml
   tasks:
@@ -20,12 +20,12 @@
       include_role:
         name: vm
 
-#- name: Setup AKS
-#  host: localhost
-#  vars_files:
-#    - secrets.yml
-#  tasks:
-#    - name: Deploy app to AKS
-#      include_role:
-#        name: aks
- 
+# PART 3: AKS Configuration
+- name: Setup AKS
+  hosts: local
+  vars_files:
+    - secrets.yml
+  tasks:
+    - name: Deploy app to AKS
+      include_role:
+        name: aks
