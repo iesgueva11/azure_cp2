@@ -9,19 +9,15 @@
 # 2. Nginx image download
 - name: Pull Nginx image from Dockerhub
   containers.podman.podman_image:
-    name: nginx
+    name: docker.io/library/nginx
     tag: latest
-    source: pull
+    pull: yes
 
-# 3. Tag images
+# 3. Tag & Push Image
 - name: Tag image for ACR
   containers.podman.podman_image:
-    name: nginx
+    name: docker.io/library/nginx                 # Origin name (local)
     tag: latest
-    repository: "{{ acr_server }}/{{ image_name }}"
-
-# 4. Push image
-- name: Push image to ACR
-  containers.podman.podman_image:
-    name: "{{ acr_server }}/{{ image_name }}"
     push: yes
+    push_args:
+      dest: "{{ acr_server }}/{{ image_name }}"   # Destiny image (ACR VM)
